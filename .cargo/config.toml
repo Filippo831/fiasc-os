@@ -9,4 +9,5 @@ build-std-features = ["compiler-builtins-mem"]
 rustflags = [
     "-C", "link-arg=-Tkernel/linker.ld",
     "-C", "code-model=kernel",
+    "-C", "relocation-model=static",
 ]
