@@ -48,7 +48,6 @@ impl Framebuffer {
     }
 
     pub fn put_pixel(&self, _x_position: usize, _y_position: usize, _color: u32) {
-
         // check if the selected position is in bounds
         if (_x_position < self.width) && (_y_position < self.height) {
             let byte_displacement: usize = _y_position * self.pitch + _x_position * (self.bpp / 8);
@@ -62,11 +61,49 @@ impl Framebuffer {
         }
     }
 
-    pub fn fill_rect(&self, _left_x: usize, _right_x: usize, _top_y: usize, _bottom_y: usize, _color: u32) {
+    pub fn fill_rect(
+        &self,
+        _left_x: usize,
+        _right_x: usize,
+        _top_y: usize,
+        _bottom_y: usize,
+        _color: u32,
+    ) {
         for y in _top_y.._bottom_y {
             for x in _left_x.._right_x {
                 self.put_pixel(x, y, _color);
             }
         }
+    }
+
+    pub fn clear(&self, _color: u32) {
+        self.fill_rect(0, self.width, 0, self.height, _color);
+    }
+
+    pub fn scroll_up(&mut self, _rows: usize, _bg_color: u32) {
+        if _rows >= self.height {
+            self.clear(_bg_color);
+            return;
+        }
+
+        let new_position: *mut u32 = self.address.cast::<u32>();
+
+        let prev_position: *mut u32 =
+            unsafe { self.address.add((_rows) * self.pitch).cast::<u32>() };
+
+        let count = (self.height - _rows) * self.pitch;
+
+        unsafe {
+            core::ptr::copy(prev_position, new_position, count);
+        }
+
+        // overrite the copied pixels
+        self.fill_rect(
+            0,
+            self.width,
+            self.height - _rows - 1,
+            self.height,
+            _bg_color,
+        );
     }
 }

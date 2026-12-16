@@ -35,10 +35,15 @@ pub extern "C" fn _start() -> ! {
         .first()
         .expect("need a frame buffer");
 
-    let fb: Framebuffer = Framebuffer::new(fb_request);
+    let mut fb: Framebuffer = Framebuffer::new(fb_request);
 
-    let color = fb.pack_colors(255, 0, 0);
-    fb.fill_rect(100, 400, 200, 400, color);
+    let red = fb.pack_colors(255, 0, 0);
+    let black = fb.pack_colors(0, 0, 0);
+    
+
+    fb.fill_rect(100, 400, 500, 800, red);
+
+    fb.scroll_up(200, black);
 
     hlt_loop();
 }
