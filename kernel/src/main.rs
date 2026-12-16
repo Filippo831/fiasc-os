@@ -2,8 +2,8 @@
 #![no_main]
 
 use core::arch::asm;
+use kernel::drivers::framebuffer::Framebuffer;
 use limine::BaseRevision;
-use limine::framebuffer::Framebuffer;
 use limine::{RequestsEndMarker, RequestsStartMarker, request::FramebufferRequest};
 
 #[used]
@@ -28,27 +28,17 @@ pub extern "C" fn _start() -> ! {
     let x_start_position: u64 = 400;
 
     assert!(BASE_REVISION.is_supported());
-    let fb = FRAMEBUFFER_REQUEST
+    let fb_request = FRAMEBUFFER_REQUEST
         .response()
         .expect("need a framebuffer")
         .framebuffers()
         .first()
         .expect("need a frame buffer");
 
-    let byte_offset: u64 =
-        y_start_position * fb.pitch + x_start_position * (fb.bpp as u64 / 8 as u64);
+    let fb: Framebuffer = Framebuffer::new(fb_request);
 
-    let pixel_ptr: *mut u32 = unsafe { fb.address().add(byte_offset as usize).cast::<u32>() };
-
-    let r = 255;
-    let g = 0;
-    let b = 0;
-
-    let color = (r << fb.red_mask_shift) | (g << fb.green_mask_shift) | (b << fb.blue_mask_shift);
-
-    unsafe {
-        core::ptr::write_volatile(pixel_ptr, color);
-    }
+    let color = fb.pack_colors(255, 0, 0);
+    fb.fill_rect(100, 400, 200, 400, color);
 
     hlt_loop();
 }
