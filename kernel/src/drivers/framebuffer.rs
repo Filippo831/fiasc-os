@@ -41,10 +41,10 @@ impl Framebuffer {
         return self.height;
     }
 
-    pub fn pack_colors(&self, _r: u32, _g: u32, _b: u32) -> u32 {
-        return (_r << self.red_mask_shift)
-            | (_g << self.green_mask_shift)
-            | (_b << self.blue_mask_shift);
+    pub fn pack_colors(&self, _r: u8, _g: u8, _b: u8) -> u32 {
+        return ((_r as u32) << self.red_mask_shift)
+            | ((_g  as u32) << self.green_mask_shift)
+            | ((_b  as u32) << self.blue_mask_shift);
     }
 
     pub fn put_pixel(&self, _x_position: usize, _y_position: usize, _color: u32) {
@@ -86,10 +86,10 @@ impl Framebuffer {
             return;
         }
 
-        let new_position: *mut u32 = self.address.cast::<u32>();
+        let new_position: *mut u8 = self.address.cast::<u8>();
 
-        let prev_position: *mut u32 =
-            unsafe { self.address.add((_rows) * self.pitch).cast::<u32>() };
+        let prev_position: *mut u8 =
+            unsafe { self.address.add((_rows) * self.pitch).cast::<u8>() };
 
         let count = (self.height - _rows) * self.pitch;
 
@@ -107,3 +107,5 @@ impl Framebuffer {
         );
     }
 }
+
+unsafe impl Sync for Framebuffer {}
