@@ -2,6 +2,8 @@
 #![no_main]
 
 use core::arch::asm;
+use core::fmt::Write;
+use kernel::console::Console;
 use kernel::drivers::framebuffer::Framebuffer;
 use limine::BaseRevision;
 use limine::{RequestsEndMarker, RequestsStartMarker, request::FramebufferRequest};
@@ -24,9 +26,6 @@ static _END_MARKER: RequestsEndMarker = RequestsEndMarker::new();
 
 #[unsafe(no_mangle)]
 pub extern "C" fn _start() -> ! {
-    let y_start_position: u64 = 400;
-    let x_start_position: u64 = 400;
-
     assert!(BASE_REVISION.is_supported());
     let fb_request = FRAMEBUFFER_REQUEST
         .response()
@@ -37,13 +36,12 @@ pub extern "C" fn _start() -> ! {
 
     let mut fb: Framebuffer = Framebuffer::new(fb_request);
 
-    let red = fb.pack_colors(255, 0, 0);
-    let black = fb.pack_colors(0, 0, 0);
-    
+    let fg_color = fb.pack_colors(255, 255, 255);
+    let bg_color = fb.pack_colors(0, 0, 0);
 
-    fb.fill_rect(100, 400, 500, 800, red);
+    let mut console: Console = Console::new(fb, 0, 0, fg_color, bg_color);
 
-    fb.scroll_up(200, black);
+    writeln!(console, "Hello from fiasc-os!").unwrap();
 
     hlt_loop();
 }
