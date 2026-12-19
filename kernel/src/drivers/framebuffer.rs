@@ -109,3 +109,4 @@ impl Framebuffer {
 }
 
 unsafe impl Sync for Framebuffer {}
+unsafe impl Send for Framebuffer {}

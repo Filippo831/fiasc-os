@@ -1,9 +1,17 @@
+use spin::Mutex;
+
 use crate::{
     console::font::{GLYPH_HEIGHT, GLYPH_WIDTH, get_glyph},
     drivers::framebuffer::Framebuffer,
 };
 
 pub mod font;
+
+pub static CONSOLE: Mutex<Option<Console>> = Mutex::new(None);
+
+pub fn init(_console: Console) {
+    *CONSOLE.lock() = Some(_console);
+}
 
 pub struct Console {
     fb: Framebuffer,
@@ -78,5 +86,13 @@ impl core::fmt::Write for Console {
             self.write_char(c);
         }
         Ok(())
+    }
+}
+
+#[doc(hidden)]
+pub fn _print(args: core::fmt::Arguments) {
+    use core::fmt::Write;
+    if let Some(console) = CONSOLE.lock().as_mut() {
+        console.write_fmt(args).unwrap();
     }
 }

@@ -34,14 +34,15 @@ pub extern "C" fn _start() -> ! {
         .first()
         .expect("need a frame buffer");
 
-    let mut fb: Framebuffer = Framebuffer::new(fb_request);
+    let fb: Framebuffer = Framebuffer::new(fb_request);
 
     let fg_color = fb.pack_colors(255, 255, 255);
     let bg_color = fb.pack_colors(0, 0, 0);
 
-    let mut console: Console = Console::new(fb, 0, 0, fg_color, bg_color);
+    let console = Console::new(fb, 0, 0, fg_color, bg_color);
+    kernel::console::init(console);
 
-    writeln!(console, "Hello from fiasc-os!").unwrap();
+    kernel::println!("Hello from {}!", "fiasc-os");
 
     hlt_loop();
 }
@@ -55,8 +56,8 @@ fn hlt_loop() -> ! {
 }
 
 #[panic_handler]
-fn rust_panic(_info: &core::panic::PanicInfo) -> ! {
-    // Disable interrupts (`cli`) and halt forever on panic.
+fn rust_panic(info: &core::panic::PanicInfo) -> ! {
+    kernel::println!("\nKERNEL PANIC: {}", info);
     unsafe {
         asm!("cli", options(nomem, nostack, preserves_flags));
     }
