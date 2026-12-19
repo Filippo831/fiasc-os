@@ -8,3 +8,11 @@ limine = "0.6.5"
 font8x8 = { version = "0.3", default-features = false, features = ["unicode"] }
 spin = "0.12.3"
 
+[lib]
+test = false
+bench = false
+
+[[bin]]
+name = "kernel" # replace with your binary name if different
+test = false
+bench = false

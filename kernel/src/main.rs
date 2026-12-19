@@ -2,9 +2,9 @@
 #![no_main]
 
 use core::arch::asm;
-use core::fmt::Write;
 use kernel::console::Console;
 use kernel::drivers::framebuffer::Framebuffer;
+use kernel::drivers::serial::SerialPort;
 use limine::BaseRevision;
 use limine::{RequestsEndMarker, RequestsStartMarker, request::FramebufferRequest};
 
@@ -38,6 +38,11 @@ pub extern "C" fn _start() -> ! {
 
     let fg_color = fb.pack_colors(255, 255, 255);
     let bg_color = fb.pack_colors(0, 0, 0);
+
+    let serial_port = SerialPort::new(0x3F8);
+    kernel::drivers::serial::init(serial_port);
+
+    kernel::serial_println!("ciao dalla macchina virtuale");
 
     let console = Console::new(fb, 0, 0, fg_color, bg_color);
     kernel::console::init(console);

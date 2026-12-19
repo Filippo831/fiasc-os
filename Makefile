@@ -17,5 +17,6 @@ build:
     -drive if=pflash,format=raw,file=./OVMF_VARS.4m.fd \
     -cdrom fiasc-os.iso \
     -no-reboot \
-    -no-shutdown
+    -no-shutdown \
+	-serial stdio
 
