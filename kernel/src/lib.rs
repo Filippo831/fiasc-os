@@ -3,6 +3,7 @@
 pub mod console;
 pub mod drivers;
 pub mod sync;
+pub mod arch;
 
 #[macro_export]
 macro_rules! print {
