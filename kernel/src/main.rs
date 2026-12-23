@@ -49,6 +49,8 @@ pub extern "C" fn _start() -> ! {
 
     kernel::println!("Hello from {}!", "fiasc-os");
 
+    kernel::arch::gdt::init();
+
     hlt_loop();
 }
 
