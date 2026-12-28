@@ -1,5 +1,7 @@
 #![no_std]
 #![no_main]
+#![feature(abi_x86_interrupt)]
+
 
 use core::arch::asm;
 use kernel::console::Console;
@@ -50,6 +52,8 @@ pub extern "C" fn _start() -> ! {
     kernel::println!("Hello from {}!", "fiasc-os");
 
     kernel::arch::gdt::init();
+
+    kernel::arch::idt::init();
 
     hlt_loop();
 }

@@ -5,9 +5,9 @@ const KERNEL_DATA_SELECTOR: u16 = 0x10;
 const TSS_SELECTOR: u16 = 0x18;
 
 #[repr(C, packed)]
-struct DescriptorTablePointer {
-    limit: u16,
-    base: u64,
+pub struct DescriptorTablePointer {
+    pub(crate) limit: u16,
+    pub(crate) base: u64,
 }
 
 #[repr(C, packed)]
