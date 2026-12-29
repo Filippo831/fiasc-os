@@ -2,7 +2,6 @@
 #![no_main]
 #![feature(abi_x86_interrupt)]
 
-
 use core::arch::asm;
 use kernel::console::Console;
 use kernel::drivers::framebuffer::Framebuffer;
@@ -53,11 +52,20 @@ pub extern "C" fn _start() -> ! {
 
     kernel::arch::gdt::init();
     kernel::arch::idt::init();
-    unsafe { core::arch::asm!("int3"); }
+    kernel::arch::pic::init();
+
+    unsafe {
+        core::arch::asm!("int3");
+    }
     kernel::println!("It didn't crash!");
 
+    unsafe {
+        core::arch::asm!("sti");
+    }
 
-    hlt_loop();
+    loop {
+        hlt_loop();
+    }
 }
 
 fn hlt_loop() -> ! {

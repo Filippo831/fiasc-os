@@ -1,3 +1,5 @@
+use core::arch::asm;
+
 use spin::Mutex;
 
 #[derive(Clone, Copy)]
@@ -49,6 +51,9 @@ impl Idt {
     pub fn init(&mut self) {
         self.entries[3].set_handler(breakpoint_handler as *const () as u64, 0);
         self.entries[8].set_handler(double_fault_handler as *const () as u64, 1);
+        self.entries[32].set_handler(timer_interrupt_handler as *const () as u64, 0);
+        self.entries[33].set_handler(keyboard_interrupt_handler as *const () as u64, 0);
+
         let idtr = super::gdt::DescriptorTablePointer {
             limit: (core::mem::size_of::<Idt>() - 1) as u16,
             base: self as *const Self as u64,
@@ -62,6 +67,14 @@ impl Idt {
             );
         }
     }
+}
+
+unsafe fn inb(_port: u16) -> u8 {
+    let value: u8;
+    unsafe {
+        asm!("in al, dx", out("al") value, in("dx") _port, options(nomem, nostack, preserves_flags));
+    }
+    value
 }
 
 #[derive(Debug)]
@@ -90,10 +103,12 @@ extern "x86-interrupt" fn double_fault_handler(
 
 extern "x86-interrupt" fn timer_interrupt_handler(_stack_frame: InterruptStackFrame) {
     crate::print!(".");
+    super::pic::end_of_interrupt(super::pic::PIC1_OFFSET);
 }
 
 extern "x86-interrupt" fn keyboard_interrupt_handler(_stack_frame: InterruptStackFrame) {
-    crate::print!(".");
+    let scancode: u8 = unsafe { inb(0x60) };
+    super::pic::end_of_interrupt(super::pic::PIC1_OFFSET + 1);
 }
 
 static IDT: spin::Mutex<Idt> = spin::Mutex::new(Idt::new());

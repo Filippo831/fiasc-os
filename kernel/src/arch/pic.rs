@@ -58,6 +58,9 @@ pub fn init() {
         io_wait();
         outb(PIC2_DATA, mask2);
         io_wait();
+
+        outb(PIC1_DATA, 0b1111_1100); // Bit 0 (Timer) and Bit 1 (Keyboard) = 0 (enabled)
+        outb(PIC2_DATA, 0b1111_1111); // All Slave IRQs masked for now
     }
 }
 
