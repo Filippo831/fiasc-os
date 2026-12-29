@@ -52,8 +52,10 @@ pub extern "C" fn _start() -> ! {
     kernel::println!("Hello from {}!", "fiasc-os");
 
     kernel::arch::gdt::init();
-
     kernel::arch::idt::init();
+    unsafe { core::arch::asm!("int3"); }
+    kernel::println!("It didn't crash!");
+
 
     hlt_loop();
 }
