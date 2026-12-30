@@ -2,6 +2,8 @@ use core::arch::asm;
 
 use spin::Mutex;
 
+use crate::drivers::keyboard::decode_scancode;
+
 #[derive(Clone, Copy)]
 #[repr(C, packed)]
 struct InterruptDescriptor64 {
@@ -102,14 +104,14 @@ extern "x86-interrupt" fn double_fault_handler(
 }
 
 extern "x86-interrupt" fn timer_interrupt_handler(_stack_frame: InterruptStackFrame) {
-    crate::serial_print!(".");
-    crate::print!(".");
     super::pic::end_of_interrupt(super::pic::PIC1_OFFSET);
 }
 
 extern "x86-interrupt" fn keyboard_interrupt_handler(_stack_frame: InterruptStackFrame) {
     let scancode: u8 = unsafe { inb(0x60) };
-    crate::serial_print!("K");
+    if let Some(character) = decode_scancode(scancode) {
+        crate::serial_println!("{}", character);
+    }
     super::pic::end_of_interrupt(super::pic::PIC1_OFFSET + 1);
 }
 
