@@ -53,15 +53,20 @@ pub extern "C" fn _start() -> ! {
     kernel::arch::gdt::init();
     kernel::arch::idt::init();
     kernel::arch::pic::init();
+    kernel::arch::pic::disable_local_apic();
 
     unsafe {
         core::arch::asm!("int3");
     }
     kernel::println!("It didn't crash!");
 
+    kernel::arch::pic::init_pit(100);
+
     unsafe {
         core::arch::asm!("sti");
     }
+    kernel::serial_println!("interrupt enabled");
+
 
     loop {
         hlt_loop();

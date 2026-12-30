@@ -10,7 +10,7 @@ build:
 
 
 	qemu-system-x86_64 \
-    -M q35 \
+    -M pc \
     -m 256M \
 	-vga std \
     -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd \
