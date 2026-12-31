@@ -5,6 +5,7 @@ pub mod arch;
 pub mod console;
 pub mod drivers;
 pub mod sync;
+pub mod memory;
 
 #[macro_export]
 macro_rules! print {

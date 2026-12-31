@@ -7,7 +7,10 @@ use kernel::console::Console;
 use kernel::drivers::framebuffer::Framebuffer;
 use kernel::drivers::serial::SerialPort;
 use limine::BaseRevision;
-use limine::{RequestsEndMarker, RequestsStartMarker, request::FramebufferRequest};
+use limine::{
+    RequestsEndMarker, RequestsStartMarker,
+    request::{FramebufferRequest, HhdmRequest, MemmapRequest},
+};
 
 #[used]
 #[unsafe(link_section = ".requests_start_marker")]
@@ -20,6 +23,14 @@ static BASE_REVISION: BaseRevision = BaseRevision::new();
 #[used]
 #[unsafe(link_section = ".requests")]
 static FRAMEBUFFER_REQUEST: FramebufferRequest = FramebufferRequest::new();
+
+#[used]
+#[unsafe(link_section = ".requests")]
+static HHDMREQUEST: HhdmRequest = HhdmRequest::new();
+
+#[used]
+#[unsafe(link_section = ".requests")]
+static MEMMAPREQUEST: MemmapRequest = MemmapRequest::new();
 
 #[used]
 #[unsafe(link_section = ".requests_end_marker")]
@@ -67,8 +78,14 @@ pub extern "C" fn _start() -> ! {
     }
     kernel::serial_println!("interrupt enabled");
 
+    let memap_res = MEMMAPREQUEST.response().unwrap();
 
     loop {
+        for entry in MEMMAPREQUEST.response().unwrap().entries() {
+            kernel::serial_println!("base: {}", entry.base);
+            kernel::serial_println!("length: {}", entry.length);
+            kernel::serial_println!("entry_type: {}", entry.type_);
+        }
         hlt_loop();
     }
 }
