@@ -67,10 +67,32 @@ impl Write for SerialPort {
     }
 }
 
+pub fn without_interrupts<F, R>(f: F) -> R
+where
+    F: FnOnce() -> R,
+{
+    let flags: u64;
+    unsafe {
+        core::arch::asm!("pushfq; pop {}", out(reg) flags, options(nomem, preserves_flags));
+        core::arch::asm!("cli", options(nomem, nostack));
+    };
+
+    let ret = f();
+
+    if flags & (1 << 9) != 0 {
+        unsafe {
+            core::arch::asm!("sti", options(nomem, nostack));
+        };
+    }
+    return ret;
+}
+
 #[doc(hidden)]
 pub fn _print(args: core::fmt::Arguments) {
-    use core::fmt::Write;
-    if let Some(console) = SERIALPORT.lock().as_mut() {
-        console.write_fmt(args).unwrap();
-    }
+    without_interrupts(|| {
+        use core::fmt::Write;
+        if let Some(console) = SERIALPORT.lock().as_mut() {
+            console.write_fmt(args).unwrap();
+        }
+    })
 }
